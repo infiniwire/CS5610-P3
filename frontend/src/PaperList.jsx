@@ -14,6 +14,12 @@ const dateFormat = new Intl.DateTimeFormat("en", {
 });
 const numberFormat = new Intl.NumberFormat("en");
 
+// Returns a valid Date, or null when the record has no usable date.
+function parseDate(value) {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date : null;
+}
+
 export default function PaperList({ papers, start, showPublicationLinks = false }) {
   const { user, sessionExpired } = useReader();
   const userId = user?.id;
@@ -64,11 +70,15 @@ export default function PaperList({ papers, start, showPublicationLinks = false 
       )}
       <ol className="paper-list" start={start}>
         {papers.map((paper) => {
-          const authors = paper.authors
+          const authorList = paper.authors ?? [];
+          const authors = authorList
             .slice(0, 3)
-            .map(({ name }) => name)
+            .map((author) => author?.name)
             .filter(Boolean);
-          const date = new Date(paper.publicationDate);
+          const institutions = (paper.institutions ?? [])
+            .map((institution) => institution?.name)
+            .filter(Boolean);
+          const date = parseDate(paper.publicationDate);
           const publication = showPublicationLinks ? publicationLink(paper) : null;
 
           return (
@@ -87,16 +97,20 @@ export default function PaperList({ papers, start, showPublicationLinks = false 
                 {authors.length > 0 && (
                   <p>
                     {authors.join(", ")}
-                    {paper.authors.length > 3 && ", et al."}
+                    {authorList.length > 3 && ", et al."}
                   </p>
                 )}
-                <p>{paper.institutions.map(({ name }) => name).join(" · ")}</p>
+                {institutions.length > 0 && <p>{institutions.join(" · ")}</p>}
                 <p className="paper-metadata">
-                  <time dateTime={paper.publicationDate.slice(0, 10)}>
-                    {dateFormat.format(date)}
-                  </time>
+                  {date ? (
+                    <time dateTime={date.toISOString().slice(0, 10)}>
+                      {dateFormat.format(date)}
+                    </time>
+                  ) : (
+                    <span>Date not recorded</span>
+                  )}
                   <span>
-                    {numberFormat.format(paper.citedByCount)}{" "}
+                    {numberFormat.format(paper.citedByCount ?? 0)}{" "}
                     {paper.citedByCount === 1 ? "citation" : "citations"}
                   </span>
                   {showPublicationLinks &&

@@ -4,6 +4,7 @@ import UniversityFilter from "./UniversityFilter.jsx";
 import {
   defaultPaperSearch,
   hasPaperSearchChanges,
+  isPaperMonth,
   paperSearchParams,
   readPaperSearch,
 } from "./paperSearchState.js";
@@ -21,6 +22,7 @@ export default function PaperIndex() {
   const [result, setResult] = useState(null);
   const [universities, setUniversities] = useState([]);
   const [universityError, setUniversityError] = useState(false);
+  const [monthError, setMonthError] = useState("");
 
   useEffect(() => {
     function restoreSearch() {
@@ -79,6 +81,7 @@ export default function PaperIndex() {
 
   function changeFilter(event) {
     const { name, value } = event.target;
+    if (name === "month") setMonthError("");
     setSearch((previous) => ({ ...previous, [name]: value }));
   }
 
@@ -88,14 +91,25 @@ export default function PaperIndex() {
 
   function submitSearch(event) {
     event.preventDefault();
+    const month = search.month.trim();
+    // Browsers without a native month picker accept free text; reject it visibly
+    // instead of silently dropping it from the search.
+    if (month && !isPaperMonth(month)) {
+      setMonthError("Enter the publication month as YYYY-MM, for example 2026-04.");
+      document.getElementById("paper-month")?.focus();
+      return;
+    }
+    setMonthError("");
     applyQuery(readPaperSearch(paperSearchParams({ ...search, page: 1 })));
   }
 
   function resetFilters() {
+    setMonthError("");
     applyQuery({ ...defaultPaperSearch });
   }
 
   function removeFilter(key) {
+    if (key === "month") setMonthError("");
     applyQuery({ ...query, [key]: defaultPaperSearch[key], page: 1 }, true);
     setSearch((previous) => ({ ...previous, [key]: defaultPaperSearch[key] }));
   }
@@ -173,11 +187,14 @@ export default function PaperIndex() {
           <label>
             Publication month
             <input
+              id="paper-month"
               type="month"
               name="month"
               value={search.month}
               onChange={changeFilter}
               placeholder="YYYY-MM"
+              aria-invalid={monthError ? true : undefined}
+              aria-describedby={monthError ? "paper-month-error" : undefined}
             />
           </label>
           <label>
@@ -194,6 +211,11 @@ export default function PaperIndex() {
             Clear all
           </button>
         </div>
+        {monthError && (
+          <p id="paper-month-error" role="alert">
+            {monthError}
+          </p>
+        )}
         {dirty && <p role="status">Changes not applied. Select Search to update results.</p>}
       </form>
 

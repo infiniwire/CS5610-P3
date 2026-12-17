@@ -10,6 +10,8 @@ export const defaultPaperSearch = Object.freeze({
 
 export const paperFilterKeys = ["subject", "author", "topic", "institution", "month", "sort"];
 
+export const isPaperMonth = (value) => /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value);
+
 export function readPaperSearch(search) {
   const params = new URLSearchParams(search);
   const institution = params
@@ -26,7 +28,7 @@ export function readPaperSearch(search) {
       ]),
     ),
     institution: institution ? `https://openalex.org/${institution}` : "",
-    month: /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month) ? month : "",
+    month: isPaperMonth(month) ? month : "",
     sort: params.get("sort") === "citations_asc" ? "citations_asc" : "citations_desc",
     page: /^[1-9]\d*$/.test(page) && Number.isSafeInteger(Number(page) * 20) ? Number(page) : 1,
   };

@@ -11,10 +11,9 @@ export const paperIdentity = PropTypes.shape(paperIdentityFields);
 
 export const listedPaper = PropTypes.shape({
   ...paperIdentityFields,
-  authors: PropTypes.arrayOf(author).isRequired,
-  institutions: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string.isRequired }).isRequired)
-    .isRequired,
-  publicationDate: PropTypes.string.isRequired,
+  authors: PropTypes.arrayOf(author),
+  institutions: PropTypes.arrayOf(PropTypes.shape({ name: PropTypes.string }).isRequired),
+  publicationDate: PropTypes.string,
   citedByCount: PropTypes.number,
   sourceUrl: PropTypes.string,
   doi: PropTypes.string,
